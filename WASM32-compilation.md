@@ -1,5 +1,3 @@
-# WebAssembly Compilation Notes
-
 When compiling dom_query to WebAssembly (target `wasm32-unknown-unknown`) using `wasm-pack`, you may encounter runtime panics related to memory allocation, such as:
 
 ```
