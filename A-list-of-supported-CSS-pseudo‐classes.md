@@ -1,4 +1,4 @@
-### Supported CSS pseudo-classes in `dom_query`
+**Supported CSS pseudo-classes in `dom_query`**
 
 * `:any-link`
 * `:empty`
