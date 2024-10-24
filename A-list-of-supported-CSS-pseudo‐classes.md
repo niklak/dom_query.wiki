@@ -19,5 +19,7 @@
 * `:has-text`
 * `:contains`
 
+### Notes
 `:has-text` – checks whether one of children nodes has specific text.
+
 `:contains` – checks whether the combined text of all child nodes contains specific text.
