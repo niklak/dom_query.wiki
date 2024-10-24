@@ -10,6 +10,7 @@
 * `:last-of-type`
 * `:not`
 * `:only`
+* `:only-of-type`
 * `:nth-child`
 * `:nth-last-child`
 
