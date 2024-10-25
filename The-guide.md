@@ -182,7 +182,7 @@ assert_eq!(
 
 ```
 
-## Descendant selections
+### Descendant selections
 
 Elements can be selected in relation to a parent element. Here, a `Document` is queried for ul elements, and then descendant selectors are applied within that context.
 
