@@ -247,3 +247,104 @@ assert_eq!(title_el2.text(), "Test Page 2".into());
 let title_single = doc1.select_single_matcher(&title_matcher);
 assert_eq!(title_single.text(), "Test Page 1".into());
 ```
+
+### Selecting Ancestor Elements
+
+You can use `Node::ancestors()` to retrieve the sequence of ancestor nodes for a given element in the document tree, which can be helpful when you need to navigate upward from a specific node.
+
+```rust
+
+use dom_query::Document;
+
+let doc: Document = r#"<!DOCTYPE html>
+<html>
+    <head>Test</head>
+    <body>
+        <div id="great-ancestor">
+            <div id="grand-parent">
+                <div id="parent">
+                    <div id="child">Child</div>
+                </div>
+            </div>
+        </div>
+    </body>
+</html>
+"#.into();
+
+// Select an element
+let child_sel = doc.select("#child");
+assert!(child_sel.exists());
+
+// Access the selected node
+let child_node = child_sel.nodes().first().unwrap();
+
+// Get all ancestor nodes for the `#child` node
+let ancestors = child_node.ancestors(None);
+let ancestor_sel = Selection::from(ancestors);
+
+// In this case, all ancestor nodes up to the root <html> are included
+assert!(ancestor_sel.is("html")); // Root <html> is included
+assert!(ancestor_sel.is("#parent")); // Direct parent is also included
+
+// `Selection::is` performs a shallow match, so it will not match `#child` in this selection.
+assert!(!ancestor_sel.is("#child"));
+
+// You can limit the number of ancestor nodes returned by specifying `max_limit`
+let limited_ancestors = child_node.ancestors(Some(2));
+let limited_ancestor_sel = Selection::from(limited_ancestors);
+
+// With a limit of 2, only `#grand-parent` and `#parent` ancestors are included
+assert!(limited_ancestor_sel.is("#grand-parent"));
+assert!(limited_ancestor_sel.is("#parent"));
+assert!(!limited_ancestor_sel.is("#great-ancestor")); // This node is excluded due to the limit
+```
+
+### Selecting with pseudo-classes (:has, :has-text, :contains)
+
+The `dom_query` crate provides versatile selector pseudo-classes, built on both its own functionality and the capabilities of the `selectors` crate. These pseudo-classes allow targeting elements based on attributes, text content, and context within the document.
+
+```rust
+use dom_query::Document;
+
+let html = include_str!("../test-pages/rustwiki_2024.html");
+let doc = Document::from(html);
+
+// Search for list items (`li`) within a `tr` element that contains an `a` element
+// with the title "Programming paradigm"
+let paradigm_selection = doc.select(r#"table tr:has(a[title="Programming paradigm"]) td.infobox-data ul > li"#);
+
+println!("Rust programming paradigms:");
+for item in paradigm_selection.iter() {
+    println!(" {}", item.text());
+}
+println!("{:-<50}", "");
+
+// Select items influenced by Rust, based on `th` containing text "Influenced by" and
+// the following `tr` containing `td` with list items.
+let influenced_by_selection = doc.select(r#"table tr:has-text("Influenced by") + tr td ul > li > a"#);
+
+println!("Rust influenced by:");
+for item in influenced_by_selection.iter() {
+    println!(" {}", item.text());
+}
+println!("{:-<50}", "");
+
+// Extract all links within a paragraph containing "foreign function interface" text.
+// Since the text is in a separate tag, we use the `:contains` pseudo-class.
+let links_selection = doc.select(r#"p:contains("Rust has a foreign function interface") a[href^="/"]"#);
+
+println!("Links in the FFI block:");
+for item in links_selection.iter() {
+    println!(" {}", item.attr("href").unwrap());
+}
+println!("{:-<50}", "");
+```
+#### Key Points:
+
+- `:has(selector)`: Finds elements that contain a matching element anywhere within.
+- `:has-text("text")`: Matches elements based on their immediate text content, ignoring any nested elements. This makes it ideal for selecting nodes where the direct text is crucial for differentiation.
+- `:contains("text")`: Selects elements containing the specified text within them, useful when searching in a block of text.
+
+These pseudo-classes allow for precise and expressive searches within the DOM, enabling the selection of content-rich elements based on structural or attribute-driven conditions.
+For a full list of supported pseudo-classes, refer to the  [Supported CSS Pseudo-Classes List](./List-of-supported-CSS-pseudo‐classes.md).
+
