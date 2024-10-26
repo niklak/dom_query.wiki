@@ -319,7 +319,7 @@ for item in paradigm_selection.iter() {
 }
 println!("{:-<50}", "");
 
-// Select items influenced by Rust, based on `th` containing text "Influenced by" and
+// Select items based on `th` containing text "Influenced by" and
 // the following `tr` containing `td` with list items.
 let influenced_by_selection = doc.select(r#"table tr:has-text("Influenced by") + tr td ul > li > a"#);
 
@@ -330,7 +330,7 @@ for item in influenced_by_selection.iter() {
 println!("{:-<50}", "");
 
 // Extract all links within a paragraph containing "foreign function interface" text.
-// Since the text is in a separate tag, we use the `:contains` pseudo-class.
+// Since a part of the text is in a separate tag, we use the `:contains` pseudo-class.
 let links_selection = doc.select(r#"p:contains("Rust has a foreign function interface") a[href^="/"]"#);
 
 println!("Links in the FFI block:");
