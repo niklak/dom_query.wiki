@@ -9,6 +9,7 @@
 * `:where`
 * `:last-of-type`
 * `:not`
+* `:only-child`
 * `:only-of-type`
 * `:nth-child`
 * `:nth-last-child`
