@@ -314,7 +314,9 @@ let doc = Document::from(html);
 
 // Search for list items (`li`) within a `tr` element that contains an `a` element
 // with the title "Programming paradigm"
-let paradigm_selection = doc.select(r#"table tr:has(a[title="Programming paradigm"]) td.infobox-data ul > li"#);
+let paradigm_selection = doc.select(
+    r#"table tr:has(a[title="Programming paradigm"]) td.infobox-data ul > li"#
+    );
 
 println!("Rust programming paradigms:");
 for item in paradigm_selection.iter() {
@@ -324,7 +326,9 @@ println!("{:-<50}", "");
 
 // Select items based on `th` containing text "Influenced by" and
 // the following `tr` containing `td` with list items.
-let influenced_by_selection = doc.select(r#"table tr:has-text("Influenced by") + tr td ul > li > a"#);
+let influenced_by_selection = doc.select(
+    r#"table tr:has-text("Influenced by") + tr td ul > li > a"#
+    );
 
 println!("Rust influenced by:");
 for item in influenced_by_selection.iter() {
@@ -334,7 +338,9 @@ println!("{:-<50}", "");
 
 // Extract all links within a paragraph containing "foreign function interface" text.
 // Since a part of the text is in a separate tag, we use the `:contains` pseudo-class.
-let links_selection = doc.select(r#"p:contains("Rust has a foreign function interface") a[href^="/"]"#);
+let links_selection = doc.select(
+    r#"p:contains("Rust has a foreign function interface") a[href^="/"]"#
+    );
 
 println!("Links in the FFI block:");
 for item in links_selection.iter() {
@@ -342,9 +348,11 @@ for item in links_selection.iter() {
 }
 println!("{:-<50}", "");
 
-// :only-text selects an element that contains only a single text node, with no child elements.
+// :only-text selects an element that contains only a single text node,
+// with no child elements.
 // It can be combined with other pseudo-classes to achieve more specific selections.
-// For example, to select a <div> inside an <a> that has no siblings and no child elements other than text.
+// For example, to select a <div> inside an <a> 
+// that has no siblings and no child elements other than text.
 println!("Single <div> inside an <a> with text only:");
 for el in doc.select("a div:only-text:only-child").iter() {
     println!("{}", el.text().trim());
