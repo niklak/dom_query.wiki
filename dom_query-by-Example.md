@@ -341,12 +341,22 @@ for item in links_selection.iter() {
     println!(" {}", item.attr("href").unwrap());
 }
 println!("{:-<50}", "");
+
+// :only-text selects an element that contains only a single text node, with no child elements.
+// It can be combined with other pseudo-classes to achieve more specific selections.
+// For example, to select a <div> inside an <a> that has no siblings and no child elements other than text.
+println!("Single <div> inside an <a> with text only:");
+for el in doc.select("a div:only-text:only-child").iter() {
+    println!("{}", el.text().trim());
+}
+
 ```
 #### Key Points:
 
 - `:has(selector)`: Finds elements that contain a matching element anywhere within.
 - `:has-text("text")`: Matches elements based on their immediate text content, ignoring any nested elements. This makes it ideal for selecting nodes where the direct text is crucial for differentiation.
 - `:contains("text")`: Selects elements containing the specified text within them, useful when searching in a block of text.
+- `:only-text`: Selects elements that contain only a single text node, with no other child nodes.
 
 These pseudo-classes allow for precise and expressive searches within the DOM, enabling the selection of content-rich elements based on structural or attribute-driven conditions.
 For a full list of supported pseudo-classes, refer to the  [Supported CSS Pseudo-Classes List](./List-of-supported-CSS-pseudo‐classes.md).
