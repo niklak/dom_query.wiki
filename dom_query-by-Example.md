@@ -535,3 +535,63 @@ If it called from the `Selection` then it will remove all attributes from all el
 input_selection.remove_all_attrs();
 assert_eq!(input_selection.html(), r#"<input>"#.into());
 ```
+## Manipulating the DOM
+
+### Manipulating the Selection
+The `dom_query` crate provides various methods to manipulate the DOM. Below are some examples demonstrating how to append new HTML nodes, set new content, remove selections, and replace selections with new HTML.
+
+```rust
+use dom_query::Document;
+
+let html_contents = r#"<!DOCTYPE html>
+<html>
+    <head><title>Test</title></head>
+    <body>
+        <div class="content">
+            <p>9,8,7</p>
+        </div>
+        <div class="remove-it">
+            Remove me
+        </div>
+        <div class="replace-it">
+            <div>Replace me</div>
+        </div>
+    </body>
+</html>"#;
+
+let doc = Document::from(html_contents);
+
+// Select the div with class "content"
+let mut content_selection = doc.select("body .content");
+
+// Append a new HTML node to the selection
+content_selection.append_html(r#"<div class="inner">inner block</div>"#);
+assert!(doc.select("body .content .inner").exists());
+
+// Set a new content to the selection, replacing existing content
+let mut set_selection = doc.select(".inner");
+set_selection.set_html(r#"<p>1,2,3</p>"#);
+assert_eq!(doc.select(".inner").html(), r#"<div class="inner"><p>1,2,3</p></div>"#.into());
+
+// Remove the selection with class "remove-it"
+doc.select(".remove-it").remove();
+assert!(!doc.select(".remove-it").exists());
+
+// Replace the selection with new HTML, the current selection will not change
+let mut replace_selection = doc.select(".replace-it");
+replace_selection.replace_with_html(r#"<div class="replaced">Replaced</div>"#);
+assert_eq!(replace_selection.text().trim(), "Replace me");
+
+// But the document will reflect the changes
+assert_eq!(doc.select(".replaced").text(),"Replaced".into());
+```
+
+#### Explanation:
+- **Append HTML**:
+    - The `append_html` method is used to add a new HTML node to the existing selection.
+- **Set HTML**:
+    - The `set_html` method replaces the existing content of the selection with new HTML.
+- **Remove Selection**:
+    - The `remove` method deletes the elements matching the selector from the document.
+- **Replace with HTML**:
+    - The `replace_with_html` method replaces the selected elements with new HTML. Note that the selection itself remains unchanged, but the document reflects the new content.
